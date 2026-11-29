@@ -40,6 +40,25 @@ struct PillButtonStyle: ButtonStyle {
     }
 }
 
+/// The start screen's button: a big solid disc with a play glyph, inviting a press.
+struct PlayButtonStyle: ButtonStyle {
+    var tint: Color
+    var size: CGFloat = 72
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: size * 0.36, weight: .bold))
+            .foregroundStyle(Color.white)
+            .offset(x: size * 0.035) // a play triangle's visual centre sits right of its box centre
+            .frame(width: size, height: size)
+            .background(Circle().fill(tint))
+            .shadow(color: tint.opacity(configuration.isPressed ? 0.2 : 0.35), radius: configuration.isPressed ? 4 : 10, y: configuration.isPressed ? 1 : 4)
+            .contentShape(Circle())
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+    }
+}
+
 /// A pie slice between two fractions of a turn, measured clockwise from 12 o'clock.
 struct Wedge: Shape {
     var from: Double
@@ -157,33 +176,33 @@ struct TimerView: View {
 
     // MARK: States
 
-    /// The start screen: one question in the middle, answered by typing. Return or Focus starts
-    /// the timer straight away. The today line and buttons sit where they do on the running screen.
+    /// The start screen: the question and a big play button, together in the middle.
+    /// Return or the button starts the timer straight away.
     private var idle: some View {
-        VStack(spacing: 12) {
-            VStack(spacing: 0) {
-                Spacer(minLength: 0)
-                TextField("", text: $model.purpose, prompt: Text("What’s the focus?").foregroundColor(Self.subtle.opacity(0.7)))
-                    .textFieldStyle(.plain)
-                    .font(.rounded(22, .medium)).foregroundStyle(Self.ink)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(1)
-                    .focused($focused)
-                    .onSubmit { model.startFocus() }
-                    .onAppear { focused = true }
-                    .padding(.horizontal, 14).padding(.vertical, 12)
-                    .background(RoundedRectangle(cornerRadius: 14).fill(Color.black.opacity(focused ? 0.05 : 0.035)))
-                    .overlay(RoundedRectangle(cornerRadius: 14)
-                        .strokeBorder(Phase.focus.color.opacity(focused ? 0.45 : 0), lineWidth: 1.5))
-                    .animation(.easeOut(duration: 0.15), value: focused)
-                    .contentShape(Rectangle())
-                    .onTapGesture { focused = true }
-                Spacer(minLength: 0)
-            }
-            .frame(maxHeight: .infinity)
-            infoLine
-            primary("Start", Phase.focus.color, model.startFocus)
+        VStack(spacing: 32) {
+            Spacer(minLength: 0)
+            TextField("", text: $model.purpose, prompt: Text("What’s the focus?").foregroundColor(Self.subtle.opacity(0.7)))
+                .textFieldStyle(.plain)
+                .font(.rounded(22, .medium)).foregroundStyle(Self.ink)
+                .multilineTextAlignment(.center)
+                .lineLimit(1)
+                .focused($focused)
+                .onSubmit { model.startFocus() }
+                .onAppear { focused = true }
+                .padding(.horizontal, 14).padding(.vertical, 12)
+                .background(RoundedRectangle(cornerRadius: 14).fill(Color.black.opacity(focused ? 0.05 : 0.035)))
+                .overlay(RoundedRectangle(cornerRadius: 14)
+                    .strokeBorder(Phase.focus.color.opacity(focused ? 0.45 : 0), lineWidth: 1.5))
+                .animation(.easeOut(duration: 0.15), value: focused)
+                .contentShape(Rectangle())
+                .onTapGesture { focused = true }
+            Button(action: model.startFocus) { Image(systemName: "play.fill") }
+                .buttonStyle(PlayButtonStyle(tint: Phase.focus.color, size: 96))
+                .help("Start focusing")
+            Spacer(minLength: 0)
         }
+        // Pinned to the bottom without taking space from the centred pair.
+        .overlay(alignment: .bottom) { infoLine(small: true) }
     }
 
     /// The ring + time. Hovering hides the time and shows a centred glyph.
@@ -231,12 +250,16 @@ struct TimerView: View {
         .animation(.easeOut(duration: 0.15), value: model.hoveringClock)
     }
 
-    /// "N pomos today", just above the main button on every timer screen; clicking it opens today's list.
-    private var infoLine: some View {
+    /// "N pomos today"; clicking it opens today's list. Above the main button while running;
+    /// small and quiet at the foot of the start screen.
+    private var infoLine: some View { infoLine(small: false) }
+
+    private func infoLine(small: Bool) -> some View {
         let today = "\(model.todayCount) \(model.todayCount == 1 ? "pomo" : "pomos") today"
         return Button { model.showingToday = true } label: {
             Text(today)
-                .font(Self.bodyMedium).foregroundStyle(Self.subtle)
+                .font(small ? .rounded(12, .medium) : Self.bodyMedium)
+                .foregroundStyle(Self.subtle.opacity(small ? 0.75 : 1))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
