@@ -4,8 +4,6 @@ A small macOS focus timer built around a three-step cycle instead of a bare coun
 
 **Focus (25) → Active Recall (5) → Restful Wakefulness (5)** ([why](#why-focus-review-and-rest))
 
-A pomodoro counts once you've focused for at least 10 minutes (paused time doesn't count); review and rest are encouraged but optional. Shorter focus sessions aren't recorded. Durations are configurable.
-
 The timer lives in a small, borderless, always-on-top window. Hover the clock to pause or resume.
 
 <p align="center">
@@ -38,6 +36,8 @@ The app is ad-hoc signed, not notarised, so on first launch macOS may block it. 
 ## Use
 
 The start screen asks what the session is for; type it and press Return (or click the play button) to start. Click **Done** to move on through each step.
+
+A pomodoro counts once you've focused for at least 10 minutes (paused time doesn't count); review and rest are encouraged but optional. Shorter focus sessions aren't recorded.
 
 Click the 🍅 menu bar icon for **Settings…** (phase lengths in whole minutes, ring or disc timer, start at login), **Show / Hide** and **Quit**.
 
