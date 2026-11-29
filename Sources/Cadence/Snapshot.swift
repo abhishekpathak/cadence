@@ -25,6 +25,18 @@ enum Snapshot {
         let model = Model(engine: engine, store: store)
         model.tick = t
 
+        /// Renders at 2x, like a Retina screen, whatever screen (if any) this runs on.
+        func render(_ host: NSView, to path: String) {
+            host.frame = NSRect(origin: .zero, size: host.fittingSize)
+            host.layoutSubtreeIfNeeded()
+            let size = host.bounds.size
+            guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width * 2), pixelsHigh: Int(size.height * 2),
+                                             bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                             colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return }
+            rep.size = size
+            host.cacheDisplay(in: host.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+        }
         func shot(_ name: String) {
             for scheme in [ColorScheme.light] {
                 model.tick = t
@@ -35,21 +47,11 @@ enum Snapshot {
                 .environment(\.colorScheme, scheme)
                 let host = NSHostingView(rootView: root)
                 host.appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
-                host.frame = NSRect(origin: .zero, size: host.fittingSize)
-                host.layoutSubtreeIfNeeded()
-                guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { continue }
-                host.cacheDisplay(in: host.bounds, to: rep)
-                let png = rep.representation(using: .png, properties: [:])
-                try? png?.write(to: URL(fileURLWithPath: "\(dir)/\(name)-\(scheme == .dark ? "dark" : "light").png"))
+                render(host, to: "\(dir)/\(name)-\(scheme == .dark ? "dark" : "light").png")
             }
         }
         func shotSettings() {
-            let host = NSHostingView(rootView: SettingsView(model: model))
-            host.frame = NSRect(origin: .zero, size: host.fittingSize)
-            host.layoutSubtreeIfNeeded()
-            guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
-            host.cacheDisplay(in: host.bounds, to: rep)
-            try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(dir)/8-settings.png"))
+            render(NSHostingView(rootView: SettingsView(model: model)), to: "\(dir)/8-settings.png")
         }
         func advance(_ m: Double) { t = t.addingTimeInterval(m * 60) }
         let savedStyle = model.clockStyle
