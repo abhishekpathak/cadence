@@ -2,7 +2,7 @@
 
 A small macOS focus timer built around a three-step cycle instead of a bare countdown:
 
-**Focus (25) → Review (5) → Restful wakefulness (5)**
+**Focus (25) → Active Recall (5) → Restful Wakefulness (5)** ([why](#why-focus-review-and-rest))
 
 A pomodoro counts once you've focused for at least 10 minutes (paused time doesn't count); review and rest are encouraged but optional. Shorter focus sessions aren't recorded. Durations are configurable.
 
@@ -14,6 +14,14 @@ The timer lives in a small, borderless, always-on-top window. Hover the clock to
   <img src="docs/screenshots/review.png" width="200" alt="Review phase with 3 minutes left">
   <img src="docs/screenshots/rest.png" width="200" alt="Rest phase with 4 minutes left">
 </p>
+
+## Why focus, review and rest
+
+The cycle comes from [Learning How to Learn](https://www.coursera.org/learn/learning-how-to-learn), a course by Barbara Oakley and Terrence Sejnowski. Each step rests on well-studied findings about memory:
+
+- **Focus** is a [pomodoro](https://en.wikipedia.org/wiki/Pomodoro_Technique): a fixed block of work on a single task.
+- **Review** is *active recall*, also called retrieval practice. Put the material away and try to bring back what you just learned, for example by summarising it from memory. Pulling information out of memory strengthens it more than reading it again does. This is known as the [testing effect](https://en.wikipedia.org/wiki/Testing_effect) ([Roediger & Karpicke, 2006](https://doi.org/10.1111/j.1467-9280.2006.01693.x); [Karpicke & Blunt, 2011](https://doi.org/10.1126/science.1199327)).
+- **Rest** is *restful wakefulness*, also called wakeful rest: a few minutes of doing nothing, with no phone and no reading, just sitting quietly. People remember new material better after a short quiet rest than after moving straight on to another task ([Dewar et al., 2012](https://doi.org/10.1177/0956797612441220)). During short breaks, the brain also replays what it has just practised ([NIH, 2021](https://www.nih.gov/news-events/news-releases/study-shows-how-taking-short-breaks-may-help-our-brains-learn-new-skills)).
 
 ## Install
 
