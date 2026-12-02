@@ -30,6 +30,8 @@ final class Model: ObservableObject {
     /// Today's recorded pomos, oldest first.
     @Published private(set) var todaySessions: [Session] = []
     var todayCount: Int { todaySessions.count }
+    /// The day `todaySessions` was filtered for; once the date moves past it, the list is stale.
+    private var countedDay = Date.distantPast
     /// The window shows today's list instead of the timer. Changing phase closes it; pausing doesn't.
     @Published var showingToday = false
     @Published var clockStyle: ClockStyle =
@@ -130,12 +132,15 @@ final class Model: ObservableObject {
         if reportSkipped, loaded.skipped > 0 {
             notify("Some history couldn't be read", body: "\(loaded.skipped) unreadable line(s) in \(store.url.lastPathComponent) were skipped. The file was not changed.")
         }
-        let today = (loaded.sessions + unsaved).filter { Calendar.current.isDateInToday($0.startedAt) }
+        countedDay = Calendar.current.startOfDay(for: Date())
+        let today = (loaded.sessions + unsaved).filter { Calendar.current.isDate($0.startedAt, inSameDayAs: countedDay) }
         todaySessions = today.filter(\.completed).sorted { $0.startedAt < $1.startedAt }
     }
 
     private func onTick() {
         tick = Date()
+        // The app stays open overnight (or sleeps through midnight), so the new day has to be noticed here.
+        if Calendar.current.startOfDay(for: tick) != countedDay { refreshToday() }
         guard let a = engine.active, let r = engine.remaining, r <= 0, notifiedFor != a.id else { return }
         notifiedFor = a.id
         notify("\(a.phase.label) time is up", body: a.phase == .rest ? "Well done." : "Move to the next step.")
