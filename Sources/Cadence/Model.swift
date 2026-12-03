@@ -19,6 +19,7 @@ final class Model: ObservableObject {
     let engine: CadenceEngine
     let store: Store
     let dislodge: DislodgeAction = NoDislodge()
+    private let chime = Chime()
 
     @Published var tick = Date()
     @Published var purpose = ""
@@ -143,14 +144,17 @@ final class Model: ObservableObject {
         if Calendar.current.startOfDay(for: tick) != countedDay { refreshToday() }
         guard let a = engine.active, let r = engine.remaining, r <= 0, notifiedFor != a.id else { return }
         notifiedFor = a.id
-        notify("\(a.phase.label) time is up", body: a.phase == .rest ? "Well done." : "Move to the next step.")
+        // The chime replaces the notification's own sound, which stays as the fallback.
+        let chimed = chime.play()
+        notify("\(a.phase.label) time is up", body: a.phase == .rest ? "Well done." : "Move to the next step.",
+               sound: chimed ? nil : .default)
         dislodge.phaseTimeUp(a.phase)
     }
 
-    private func notify(_ title: String, body: String) {
+    private func notify(_ title: String, body: String, sound: UNNotificationSound? = .default) {
         guard Bundle.main.bundleIdentifier != nil else { return }
         let c = UNMutableNotificationContent()
-        c.title = title; c.body = body; c.sound = .default
+        c.title = title; c.body = body; c.sound = sound
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil))
     }
 

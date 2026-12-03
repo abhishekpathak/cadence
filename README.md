@@ -37,6 +37,8 @@ The app is ad-hoc signed, not notarised, so on first launch macOS may block it. 
 
 The start screen asks what the session is for; type it and press Return (or click the play button) to start. Click **Done** to move on through each step.
 
+When a phase's time is up, a bell chimes once. It follows the system volume and mute, but plays even when a Focus such as Do Not Disturb is on.
+
 A pomodoro counts once you've focused for at least 10 minutes (paused time doesn't count); review and rest are encouraged but optional. Shorter focus sessions aren't recorded.
 
 Click the 🍅 menu bar icon for **Settings…** (phase lengths in whole minutes, ring or disc timer, start at login), **Show / Hide** and **Quit**.
@@ -73,3 +75,5 @@ Personal project, early. Not built yet: a "gentle dislodge" nudge when focus end
 ## License
 
 [MIT](LICENSE)
+
+The chime (`Resources/chime.m4a`) is [Tibetan ball](https://freesound.org/people/Daphne_in_Wonderland/sounds/127167/) by Daphne_in_Wonderland on Freesound, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). It is trimmed to 5 seconds with a fade-out.

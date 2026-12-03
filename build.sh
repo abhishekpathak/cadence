@@ -7,6 +7,11 @@ APP=Cadence.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/Cadence" "$APP/Contents/MacOS/Cadence"
+# The phase-end chime. Copied by hand into the app bundle; without it the app still builds and runs.
+mkdir -p "$APP/Contents/Resources"
+for f in Resources/chime.{m4a,wav,aiff,caf}; do
+  if [ -f "$f" ]; then cp "$f" "$APP/Contents/Resources/"; fi
+done
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
