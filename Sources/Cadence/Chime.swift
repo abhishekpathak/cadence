@@ -10,6 +10,7 @@ struct Chime {
             .first
     }
 
+    /// Returns false when no chime file was bundled or playback didn't start, so the caller can fall back to the notification sound.
     func play() -> Bool {
         sound?.play() ?? false
     }
