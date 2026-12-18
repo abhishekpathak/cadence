@@ -40,6 +40,11 @@ final class Model: ObservableObject {
         didSet { UserDefaults.standard.set(clockStyle.rawValue, forKey: "clockStyle") }
     }
 
+    /// The ring shows seconds beside the minutes. On unless turned off.
+    @Published var showSeconds = UserDefaults.standard.object(forKey: "showSeconds") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showSeconds, forKey: "showSeconds") }
+    }
+
     /// Finished sessions whose write failed; retried on the next save so nothing is dropped silently.
     private var unsaved: [Session] = []
     private var timer: Timer?

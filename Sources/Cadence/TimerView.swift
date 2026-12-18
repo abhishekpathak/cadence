@@ -207,7 +207,7 @@ struct TimerView: View {
 
     /// The ring + time. Hovering hides the time and shows a centred glyph.
     /// `remaining` and `phaseColor` feed the disc, which draws time on an absolute 60-minute scale.
-    private func clock(progress: Double, accent: Color, timeColor: Color, time: String, icon: String,
+    private func clock(progress: Double, accent: Color, timeColor: Color, time: TimeInterval, icon: String,
                        remaining: TimeInterval, phaseColor: Color,
                        dim: Bool = false, action: @escaping () -> Void) -> some View {
         ZStack {
@@ -227,12 +227,22 @@ struct TimerView: View {
             }
             if model.clockStyle == .ring {
                 VStack(spacing: 0) {
-                    Text(time)
-                        .font(.system(size: 48, weight: .light, design: .rounded).monospacedDigit())
-                        .foregroundStyle(timeColor)
-                    Text("min").font(Self.bodyMedium).foregroundStyle(Self.subtle)
+                    let t = ClockText.minutesAndSeconds(time)
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(model.showSeconds ? t.minutes : ClockText.minutes(time))
+                            .font(.system(size: 48, weight: .light, design: .rounded).monospacedDigit())
+                            .foregroundStyle(timeColor)
+                        if model.showSeconds {
+                            Text(t.seconds)
+                                .font(.system(size: 48 * 0.4, weight: .thin, design: .rounded).monospacedDigit())
+                                .foregroundStyle(Self.subtle)
+                        }
+                    }
+                    if !model.showSeconds {
+                        Text("min").font(Self.bodyMedium).foregroundStyle(Self.subtle)
+                    }
                 }
-                .offset(y: 4) // optically centres the number, not the number + unit
+                .offset(y: model.showSeconds ? 0 : 4) // optically centres the number, not the number + unit
                 .opacity(model.hoveringClock ? 0 : (dim ? 0.5 : 1))
             }
             // Hover: one big glyph, so it's plain that the whole clock is the button.
@@ -327,7 +337,7 @@ struct TimerView: View {
                 Text(phase.label + (paused ? " · paused" : ""))
                     .font(Self.bodyMedium).foregroundStyle(Self.subtle)
                 Spacer()
-                Text(format(r) + " min").font(Self.bodyMedium.monospacedDigit()).foregroundStyle(color)
+                Text(ClockText.minutes(r) + " min").font(Self.bodyMedium.monospacedDigit()).foregroundStyle(color)
             }
             .padding(.horizontal, 14).padding(.vertical, 9)
             .background(Capsule().fill(Color.black.opacity(0.04)))
@@ -348,7 +358,7 @@ struct TimerView: View {
             Text(phase.label.uppercased() + (paused ? " · PAUSED" : over ? " · OVER" : ""))
                 .font(Self.label).tracking(1.8).foregroundStyle(shown)
             clock(progress: progress, accent: shown, timeColor: Self.ink,
-                  time: format(r), icon: paused ? "play.fill" : "pause.fill",
+                  time: r, icon: paused ? "play.fill" : "pause.fill",
                   remaining: r, phaseColor: phase.color,
                   dim: paused, action: model.togglePause)
             // What this session is for, on its own line; a session always has one ("Untitled" if left blank).
@@ -378,11 +388,5 @@ struct TimerView: View {
     /// The one main action per screen: same width everywhere, centred.
     private func primary(_ t: String, _ tint: Color, _ action: @escaping () -> Void) -> some View {
         Button(t, action: action).buttonStyle(PillButtonStyle(tint: tint, prominent: true, width: 150))
-    }
-
-    /// Whole minutes, no seconds, always rounded up: 30s left reads "1", and the first minute of
-    /// overtime reads "+1". So the clock steps 2 → 1 → +1 → +2 and never shows a bare 0.
-    private func format(_ s: TimeInterval) -> String {
-        s > 0 ? "\(Int((s / 60).rounded(.up)))" : "+\(max(1, Int((-s / 60).rounded(.up))))"
     }
 }
