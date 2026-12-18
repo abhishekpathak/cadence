@@ -8,5 +8,6 @@ let package = Package(
         .target(name: "CadenceCore"),
         .executableTarget(name: "Cadence", dependencies: ["CadenceCore"]),
         .testTarget(name: "CadenceCoreTests", dependencies: ["CadenceCore"]),
+        .testTarget(name: "CadenceTests", dependencies: ["Cadence", "CadenceCore"]),
     ]
 )

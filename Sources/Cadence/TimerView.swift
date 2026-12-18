@@ -226,15 +226,23 @@ struct TimerView: View {
                     .opacity(model.hoveringClock ? 0.25 : 1) // steps back for the play/pause glyph
             }
             if model.clockStyle == .ring {
-                let t = ClockText.minutesAndSeconds(time)
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(t.minutes)
-                        .font(.system(size: 48, weight: .light, design: .rounded).monospacedDigit())
-                        .foregroundStyle(timeColor)
-                    Text(t.seconds)
-                        .font(.system(size: 48 * 0.4, weight: .thin, design: .rounded).monospacedDigit())
-                        .foregroundStyle(Self.subtle)
+                VStack(spacing: 0) {
+                    let t = ClockText.minutesAndSeconds(time)
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(model.showSeconds ? t.minutes : ClockText.minutes(time))
+                            .font(.system(size: 48, weight: .light, design: .rounded).monospacedDigit())
+                            .foregroundStyle(timeColor)
+                        if model.showSeconds {
+                            Text(t.seconds)
+                                .font(.system(size: 48 * 0.4, weight: .thin, design: .rounded).monospacedDigit())
+                                .foregroundStyle(Self.subtle)
+                        }
+                    }
+                    if !model.showSeconds {
+                        Text("min").font(Self.bodyMedium).foregroundStyle(Self.subtle)
+                    }
                 }
+                .offset(y: model.showSeconds ? 0 : 4) // optically centres the number, not the number + unit
                 .opacity(model.hoveringClock ? 0 : (dim ? 0.5 : 1))
             }
             // Hover: one big glyph, so it's plain that the whole clock is the button.

@@ -29,6 +29,14 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.segmented).labelsHidden().fixedSize()
             }
+            HStack { // the disc has no number, so there's nothing to add seconds to
+                Text("Show seconds").font(.rounded(15, .medium))
+                    .foregroundStyle(model.clockStyle == .disc ? Self.subtle : Self.ink)
+                Spacer()
+                Toggle("", isOn: $model.showSeconds)
+                    .toggleStyle(.switch).labelsHidden().tint(Color(white: 0.25))
+                    .disabled(model.clockStyle == .disc)
+            }
             HStack {
                 Text("Start at login").font(.rounded(15, .medium)).foregroundStyle(Self.ink)
                 Spacer()
