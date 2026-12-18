@@ -8,9 +8,9 @@ The timer lives in a small, borderless, always-on-top window. Hover the clock to
 
 <p align="center">
   <img src="docs/screenshots/start.png" width="200" alt="Start screen: the session purpose typed in, above a round play button">
-  <img src="docs/screenshots/focus.png" width="200" alt="Focus phase with 15 minutes left">
-  <img src="docs/screenshots/review.png" width="200" alt="Review phase with 3 minutes left">
-  <img src="docs/screenshots/rest.png" width="200" alt="Rest phase with 4 minutes left">
+  <img src="docs/screenshots/focus.png" width="200" alt="Focus phase with 14 minutes 37 seconds left">
+  <img src="docs/screenshots/review.png" width="200" alt="Review phase with 2 minutes 48 seconds left">
+  <img src="docs/screenshots/rest.png" width="200" alt="Rest phase with 3 minutes 54 seconds left">
 </p>
 
 ## Why focus, review and rest
@@ -41,10 +41,12 @@ When a phase's time is up, a bell chimes once. It follows the system volume and 
 
 A pomodoro counts once you've focused for at least 10 minutes (paused time doesn't count); review and rest are encouraged but optional. Shorter focus sessions aren't recorded.
 
-Click the 🍅 menu bar icon for **Settings…** (phase lengths in whole minutes, ring or disc timer, start at login), **Show / Hide** and **Quit**.
+Click the 🍅 menu bar icon for **Settings…** (phase lengths in whole minutes, ring or disc timer, show seconds, start at login), **Show / Hide** and **Quit**.
+
+The ring timer shows seconds beside the minutes. Turn **Show seconds** off to see whole minutes only.
 
 <p align="center">
-  <img src="docs/screenshots/settings.png" width="300" alt="Settings window: phase durations, timer style, start at login and session history">
+  <img src="docs/screenshots/settings.png" width="300" alt="Settings window: phase durations, timer style, show seconds, start at login and session history">
 </p>
 
 Finished sessions are appended, one JSON object per line, to `~/Library/Application Support/Cadence/sessions.jsonl`. History is never rewritten, so a crash or an unreadable line can't wipe it.

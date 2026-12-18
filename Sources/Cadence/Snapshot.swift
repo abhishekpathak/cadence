@@ -58,14 +58,16 @@ enum Snapshot {
         func discShot(_ name: String) {
             model.clockStyle = .disc; shot(name); model.clockStyle = .ring
         }
-        defer { model.clockStyle = savedStyle }
+        let savedSeconds = model.showSeconds
+        defer { model.clockStyle = savedStyle; model.showSeconds = savedSeconds }
+        model.showSeconds = true
         model.clockStyle = .ring
 
         shot("1-idle")
         discShot("d1-idle")
         model.purpose = "Write chapter 3"
         shot("2-prompt")
-        model.startFocus(); advance(10)
+        model.startFocus(); advance(10.38) // part-minutes, so the shots don't all read 00 seconds
         shot("3-focus")
         discShot("d3-focus")
         model.hoveringClock = true; shot("3b-focus-hover"); discShot("d3b-focus-hover")
@@ -77,10 +79,10 @@ enum Snapshot {
         advance(18)
         shot("4-focus-over")
         discShot("d4-focus-over")
-        engine.startReview(); advance(2)
+        engine.startReview(); advance(2.2)
         shot("5-review")
         discShot("d5-review")
-        engine.startRest(); advance(1)
+        engine.startRest(); advance(1.1)
         shot("6-rest")
         discShot("d6-rest")
         shotSettings()
